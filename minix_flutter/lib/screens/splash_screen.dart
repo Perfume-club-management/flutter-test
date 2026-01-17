@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'dart:math' as math; // 애니메이션 수학 계산용
+import 'dart:math' as math;
+
+import 'package:minix_flutter/controllers/auth_controller.dart'; // 애니메이션 수학 계산용
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -18,8 +20,18 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
     // 애니메이션을 충분히 보여주기 위해 2초로 약간 늘림
     Future.delayed(const Duration(seconds: 2), () {
-      Get.offNamed('/login');
+      _checkAuth();
     });
+  }
+
+  Future<void> _checkAuth() async{
+    final authControleer = Get.find<AuthController>();
+
+    if(authControleer.isLoggedIn){
+      Get.offAllNamed('/home');
+    }else{
+      Get.offAllNamed('/login');
+    }
   }
 
   @override
@@ -71,10 +83,7 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 }
 
-// ---------------------------------------------------------
-// [커스텀 위젯] 점 3개가 웨이브 타는 애니메이션
-// 외부 라이브러리 없이 구현함
-// ---------------------------------------------------------
+
 class JumpingDots extends StatefulWidget {
   final Color color;
   const JumpingDots({super.key, required this.color});

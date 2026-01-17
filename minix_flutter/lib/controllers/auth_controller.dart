@@ -1,9 +1,11 @@
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import '../models/user.dart';
 import '../services/api_service.dart';
 
 class AuthController extends GetxController{
   final _api = Get.find<ApiService>();
+  final box = GetStorage();
 
   final Rx<User?> user = Rx<User?>(null);
 
@@ -46,14 +48,15 @@ class AuthController extends GetxController{
     error.value = '';
 
     try{
-      final userDate = await _api.login(email: email, password: password);
-      isLoading.value = false;
+      final userMap = await _api.login(email: email, password: password);
 
-      if(userDate != null){
-        user.value = User.fromJson(userDate);
+      isLoading.value = false; 
+
+      if (userMap != null) {
+        user.value = User.fromJson(userMap);
         return true;
       } else{
-        error.value = '이메일 또는 비밀번호가 올바르지 않습니다';
+        error.value = "유저 정보가 없습니다.";
         return false;
       }
     } catch (e, s) {
@@ -66,9 +69,10 @@ class AuthController extends GetxController{
   }
 
   void logout(){
+    box.remove('token');
     user.value = null;
     _api.clearToken();
-    Get.offAllNamed('/');
+    Get.offAllNamed('/ogin');
   }
 
   // 서버에서 최신 프로필 정보 가져오기
